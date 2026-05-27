@@ -2,6 +2,7 @@ import {
   index,
   integer,
   jsonb,
+  pgEnum,
   pgTable,
   text,
   timestamp,
@@ -10,6 +11,19 @@ import {
 } from "drizzle-orm/pg-core";
 import type { EmbeddingStatus, KbDocumentMetadata } from "@/types/kb-document";
 import knowledgeBaseConnectorsTable from "./knowledge-base-connector";
+
+export const kbDocumentEmbeddingErrorEnum = pgEnum(
+  "kb_document_embedding_error",
+  [
+    "rate_limit",
+    "api_key_error",
+    "model_not_found",
+    "server_error",
+    "dimensions_mismatch",
+    "unsupported_input",
+    "unknown",
+  ],
+);
 
 const kbDocumentsTable = pgTable(
   "kb_documents",
@@ -32,6 +46,7 @@ const kbDocumentsTable = pgTable(
       .$type<EmbeddingStatus>()
       .notNull()
       .default("pending"),
+    embeddingError: kbDocumentEmbeddingErrorEnum("embedding_error"),
     chunkCount: integer("chunk_count").notNull().default(0),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { mode: "date" })

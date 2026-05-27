@@ -465,6 +465,7 @@ describe("connector file upload routes", () => {
         mimeType: "text/plain",
       });
       expect(file).toHaveProperty("embeddingStatus");
+      expect(file).toHaveProperty("embeddingError");
       expect(file).toHaveProperty("createdAt");
     });
 
@@ -519,6 +520,7 @@ describe("connector file upload routes", () => {
       expect(listBody.data[0]).toHaveProperty("id");
       expect(listBody.data[0]).toHaveProperty("contentHash");
       expect(listBody.data[0]).toHaveProperty("embeddingStatus");
+      expect(listBody.data[0]).toHaveProperty("embeddingError");
     });
   });
 

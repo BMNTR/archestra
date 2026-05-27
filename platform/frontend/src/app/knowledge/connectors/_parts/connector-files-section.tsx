@@ -33,14 +33,33 @@ const ACCEPTED_EXTENSIONS =
   ".txt,.md,.csv,.json,.xml,.html,.htm,.pdf,.doc,.docx,.zip";
 const MAX_FILE_SIZE_MB = 10;
 
+const EMBEDDING_ERROR_MESSAGES: Record<string, string> = {
+  rate_limit: "Embedding provider rate limit reached. Try again later.",
+  api_key_error: "Embedding provider credentials are invalid or missing.",
+  model_not_found: "Configured embedding model was not found.",
+  server_error: "Embedding provider returned a server error.",
+  dimensions_mismatch:
+    "Embedding dimensions do not match the configured vector index.",
+  unsupported_input:
+    "Configured embedding model does not support this file content.",
+  unknown: "Indexing failed for an unknown reason.",
+};
+
+function getEmbeddingErrorMessage(error?: string | null): string {
+  if (!error) return "Indexing failed. Check embedding model configuration.";
+  return EMBEDDING_ERROR_MESSAGES[error] ?? EMBEDDING_ERROR_MESSAGES.unknown;
+}
+
 function FileStatusBadge({
   processingStatus,
   embeddingStatus,
   processingError,
+  embeddingError,
 }: {
   processingStatus?: string;
   embeddingStatus: string;
   processingError?: string | null;
+  embeddingError?: string | null;
 }) {
   if (processingStatus && processingStatus !== "completed") {
     const variants = {
@@ -95,18 +114,33 @@ function FileStatusBadge({
     failed: "Failed",
   };
 
-  return (
+  const badge = (
     <Badge
       variant={
         variants[embeddingStatus as keyof typeof variants] ?? "secondary"
       }
-      className="capitalize text-xs"
+      className={`capitalize text-xs ${
+        embeddingStatus === "failed" ? "cursor-help" : ""
+      }`}
     >
       {embeddingStatus === "processing" && (
         <Loader2 className="h-3 w-3 mr-1 animate-spin" />
       )}
       {labels[embeddingStatus as keyof typeof labels] ?? embeddingStatus}
     </Badge>
+  );
+
+  if (embeddingStatus !== "failed") {
+    return badge;
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{badge}</TooltipTrigger>
+      <TooltipContent>
+        {getEmbeddingErrorMessage(embeddingError)}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -125,6 +159,7 @@ function FileStatusCell({
       processingStatus={current.processingStatus}
       embeddingStatus={current.embeddingStatus}
       processingError={current.processingError}
+      embeddingError={current.embeddingError}
     />
   );
 }
